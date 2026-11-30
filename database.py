@@ -1,6 +1,7 @@
+from typing import Generator
+
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 
 SQLALCHEMY_DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/inventory"
@@ -13,3 +14,11 @@ Base = declarative_base()
 from models.products import Product
 from models.warehouses import Warehouse
 from models.inventory import Inventory
+
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

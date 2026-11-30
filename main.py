@@ -1,18 +1,24 @@
-import os, psycopg
+import os
+from typing import List
+
+import psycopg
 from fastapi import FastAPI, Depends, HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import update
 from sqlalchemy.orm import Session
+
 from database import get_db
+from models.inventory import Inventory
 from models.products import Product
 
-from pydantic import BaseModel, ConfigDict
-from typing import List, Optional
-
 app = FastAPI()
+
 
 class ProductCreate(BaseModel):
     sku: str
     name: str
     price: float
+
 
 class ProductResponse(BaseModel):
     id: int
@@ -22,9 +28,26 @@ class ProductResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class InventoryResponse(BaseModel):
+    id: int
+    product_id: int
+    warehouse_id: int
+    quantity_on_hand: int
+    quantity_reserved: int
+    quantity_available: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class InventoryReservationCreate(BaseModel):
+    product_id: int
+    warehouse_id: int
+    quantity: int = Field(gt=0)
+
+
 @app.post("/products", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
 def create_product(product_in: ProductCreate, db: Session = Depends(get_db)):
-    # Проверяем, существует ли товар с таким же SKU
     existing_product = db.query(Product).filter(Product.sku == product_in.sku).first()
     if existing_product:
         raise HTTPException(
@@ -49,6 +72,59 @@ def create_product(product_in: ProductCreate, db: Session = Depends(get_db)):
 def get_products(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     products = db.query(Product).offset(skip).limit(limit).all()
     return products
+
+
+@app.get("/inventory", response_model=List[InventoryResponse])
+def get_inventory(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    return db.query(Inventory).offset(skip).limit(limit).all()
+
+
+@app.post(
+    "/inventory/reservations",
+    response_model=InventoryResponse,
+)
+def reserve_inventory(
+    reservation: InventoryReservationCreate,
+    db: Session = Depends(get_db),
+):
+    result = db.execute(
+        update(Inventory)
+        .where(
+            Inventory.product_id == reservation.product_id,
+            Inventory.warehouse_id == reservation.warehouse_id,
+            Inventory.quantity_on_hand - Inventory.quantity_reserved
+            >= reservation.quantity,
+        )
+        .values(
+            quantity_reserved=Inventory.quantity_reserved + reservation.quantity
+        )
+    )
+
+    if result.rowcount:
+        db.commit()
+        return (
+            db.query(Inventory)
+            .filter(
+                Inventory.product_id == reservation.product_id,
+                Inventory.warehouse_id == reservation.warehouse_id,
+            )
+            .one()
+        )
+
+    db.rollback()
+    inventory = (
+        db.query(Inventory)
+        .filter(
+            Inventory.product_id == reservation.product_id,
+            Inventory.warehouse_id == reservation.warehouse_id,
+        )
+        .first()
+    )
+    if inventory is None:
+        raise HTTPException(status_code=404, detail="Inventory record not found")
+
+    raise HTTPException(status_code=409, detail="Insufficient available inventory")
+
 
 def main() -> None:
     with psycopg.connect(
