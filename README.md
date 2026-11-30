@@ -5,6 +5,10 @@ A small inventory management API built with FastAPI, SQLAlchemy, Alembic, and Po
 ## Features
 
 - Create and list products
+- Categorize products and store descriptions, purchase prices, and selling prices
+- Archive products without deleting their records or price history
+- Record and query product price changes
+- Create and list warehouses
 - Prevent duplicate products by SKU
 - Track inventory by product and warehouse
 - Calculate available stock (`quantity_on_hand - quantity_reserved`)
@@ -100,14 +104,65 @@ Content-Type: application/json
 {
   "sku": "SKU-001",
   "name": "Keyboard",
-  "price": 49.99
+  "description": "Wireless keyboard",
+  "purchase_price": 30.00,
+  "selling_price": 49.99
 }
 ```
+
+`purchase_price` may be omitted when the cost is unknown. The legacy `price` field is accepted as an alias for `selling_price`.
 
 #### List products
 
 ```http
-GET /products?skip=0&limit=100
+GET /products?skip=0&limit=100&include_archived=false
+```
+
+Archived products are excluded by default. Set `include_archived=true` to include them.
+
+#### Update or archive a product
+
+```http
+PATCH /products/1
+Content-Type: application/json
+
+{
+  "description": "Wireless keyboard",
+  "purchase_price": 30.00,
+  "selling_price": 49.99
+}
+```
+
+```http
+POST /products/1/archive
+GET /products/1/price-history
+```
+
+The existing `price` input and response field remain available as aliases for `selling_price`.
+
+#### Categories
+
+```http
+POST /categories
+GET /categories
+```
+
+Products can reference a category using `category_id`.
+
+### Warehouses
+
+```http
+POST /warehouses
+Content-Type: application/json
+
+{
+  "name": "Riga",
+  "location": "Latvia"
+}
+```
+
+```http
+GET /warehouses?skip=0&limit=100
 ```
 
 ### Inventory

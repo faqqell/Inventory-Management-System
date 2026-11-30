@@ -11,6 +11,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
 
+from models.categories import Category
 from models.products import Product
 from models.warehouses import Warehouse
 from models.inventory import Inventory

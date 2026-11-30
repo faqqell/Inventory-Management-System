@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
+
 from database import Base
+
 
 class Warehouse(Base):
     __tablename__ = "warehouses"

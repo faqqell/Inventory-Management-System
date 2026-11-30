@@ -1,56 +1,11 @@
-import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from database import Base, get_db
-from main import app
+import pytest
+
+from database import Base
 from models.inventory import Inventory
-from models.products import Product
-from models.warehouses import Warehouse
-
-
-@pytest.fixture
-def client():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-    Base.metadata.create_all(bind=engine)
-
-    def override_get_db():
-        db = TestingSession()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestingSession() as db:
-        db.add_all(
-            [
-                Product(id=1, sku="SKU-1", name="Test product", price=10),
-                Warehouse(id=1, name="Test warehouse"),
-                Inventory(
-                    product_id=1,
-                    warehouse_id=1,
-                    quantity_on_hand=5,
-                    quantity_reserved=1,
-                ),
-            ]
-        )
-        db.commit()
-
-    with TestClient(app) as test_client:
-        yield test_client
-
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=engine)
-    engine.dispose()
 
 
 def test_inventory_reports_available_quantity(client):
