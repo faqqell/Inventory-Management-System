@@ -10,6 +10,10 @@ A small inventory management API built with FastAPI, SQLAlchemy, Alembic, and Po
 - Record and query product price changes
 - Create and list warehouses
 - Prevent duplicate products by SKU
+- Authenticate users with bearer tokens and enforce role-based permissions
+- Create customers, purchases, orders, stock movements, and stock transfers
+- Replay mutations safely with the `Idempotency-Key` header
+- Run Redis alongside PostgreSQL for cache and coordination integrations
 - Track inventory by product and warehouse
 - Calculate available stock (`quantity_on_hand - quantity_reserved`)
 - Reserve inventory atomically

@@ -10,6 +10,17 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from database import Base
 from models.products import Product
+from models.users import User
+from models.customers import Customer
+from models.operations import (
+    IdempotencyKey,
+    Order,
+    OrderItem,
+    Purchase,
+    PurchaseItem,
+    StockMovement,
+    StockTransfer,
+)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
