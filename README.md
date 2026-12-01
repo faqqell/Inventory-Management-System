@@ -2,6 +2,8 @@
 
 A small inventory management API built with FastAPI, SQLAlchemy, Alembic, and PostgreSQL.
 
+It also includes a responsive web interface served by the FastAPI application.
+
 ## Features
 
 - Create and list products
@@ -18,11 +20,13 @@ A small inventory management API built with FastAPI, SQLAlchemy, Alembic, and Po
 - Calculate available stock (`quantity_on_hand - quantity_reserved`)
 - Reserve inventory atomically
 - Protect inventory quantities with database constraints
+- Use a responsive web interface to manage the catalogue, locations, stock, customers, and activity
 
 ## Project Structure
 
 ```text
 main.py                 FastAPI application and API endpoints
+static/                 Responsive inventory web interface
 database.py             SQLAlchemy database engine and session dependency
 models/                 Product, warehouse, and inventory models
 alembic/                Database migrations
@@ -89,11 +93,14 @@ uvicorn main:app --reload
 
 The API will be available at:
 
+- Web interface: <http://127.0.0.1:8000/>
 - API: <http://127.0.0.1:8000>
 - Interactive Swagger documentation: <http://127.0.0.1:8000/docs>
 - ReDoc documentation: <http://127.0.0.1:8000/redoc>
 
 Running `python main.py` directly performs a PostgreSQL connection check.
+
+Sign in using an existing account, or select **Create account**. The first registered account is an admin; later self-registered accounts receive the viewer role.
 
 ## API Endpoints
 

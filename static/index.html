@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>inventory — stock, in order</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title" hidden>
+      <div class="auth-panel">
+        <a class="wordmark" href="/" aria-label="inventory home"><span class="wordmark-mark">i.</span> inventory</a>
+        <p class="eyebrow">A clearer view of your stock</p>
+        <h1 id="auth-title">Welcome back.</h1>
+        <p class="auth-description">Sign in to keep your products, orders, and stock moving.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button class="auth-tab is-active" type="button" data-auth-mode="login" role="tab" aria-selected="true">Sign in</button>
+          <button class="auth-tab" type="button" data-auth-mode="register" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="auth-form">
+          <label for="auth-username">Username</label>
+          <input id="auth-username" name="username" autocomplete="username" minlength="3" required>
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+          <p class="form-hint" id="register-note" hidden>The first account becomes an admin. Later registrations are viewers.</p>
+          <p class="form-error" id="auth-error" role="alert" hidden></p>
+          <button class="button button-dark button-wide" type="submit" id="auth-submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-footnote">Inventory management, without the noise.</p>
+      </div>
+    </section>
+
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="wordmark" href="#" data-view-link="dashboard"><span class="wordmark-mark">i.</span> inventory</a>
+        <p class="nav-caption">Workspace</p>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-link is-active" type="button" data-view-link="dashboard"><span class="nav-symbol">↗</span> Overview</button>
+          <button class="nav-link" type="button" data-view-link="products"><span class="nav-symbol">□</span> Products</button>
+          <button class="nav-link" type="button" data-view-link="inventory"><span class="nav-symbol">▤</span> Inventory</button>
+          <button class="nav-link" type="button" data-view-link="warehouses"><span class="nav-symbol">⌂</span> Warehouses</button>
+          <button class="nav-link" type="button" data-view-link="customers"><span class="nav-symbol">○</span> Customers</button>
+          <button class="nav-link" type="button" data-view-link="activity"><span class="nav-symbol">↔</span> Activity</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="status-dot"></span>
+          <span>Workspace ready</span>
+          <span class="sidebar-version">v1.0</span>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-context"><span class="topbar-label">STOCK MANAGEMENT</span><span class="topbar-divider">/</span><span id="current-section">Overview</span></div>
+          <div class="topbar-actions">
+            <span class="role-chip" id="user-role">viewer</span>
+            <button class="icon-button" type="button" data-action="refresh" aria-label="Refresh data" title="Refresh">↻</button>
+            <button class="user-button" type="button" data-action="sign-out"><span class="user-avatar" id="user-avatar">U</span><span id="user-label">User</span><span class="sign-out-label">Sign out</span></button>
+          </div>
+        </header>
+        <main class="content" id="content" tabindex="-1">
+          <div class="loading-state">Getting your workspace ready…</div>
+        </main>
+        <footer class="page-footer"><span>inventory</span><span>Make every item count.</span></footer>
+      </div>
+    </div>
+
+    <div class="modal-root" id="modal-root"></div>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

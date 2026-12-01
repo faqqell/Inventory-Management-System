@@ -1,10 +1,12 @@
 import os
+from pathlib import Path
 from datetime import datetime
 from typing import List, Optional
 
 import psycopg
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 from sqlalchemy import update
 from sqlalchemy.orm import Session
@@ -28,6 +30,13 @@ from models.operations import (
 from auth import create_token, hash_password, require_role, verify_password
 
 app = FastAPI()
+STATIC_DIR = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def web_app():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 class ProductCreate(BaseModel):
